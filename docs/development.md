@@ -62,6 +62,10 @@ Gulp 與 ESLint 相關套件位於 `devDependencies`。`allowScripts` 記錄已�
 
 文章網址為 `posts/:abbrlink/`。建置產生 `atom.xml`、`sitemap.xml`、`search.xml` 與 `llms.txt`；搜尋介面另由主題的 `search.use` 控制。
 
+教學附帶的程式碼與設定檔依文章分組，放在 `source/downloads/<abbrlink>/`，保留設定所需的子目錄。`code_dir` 設為 `downloads`，`skip_render` 設為 `downloads/**`，讓 YAML、Shell、Python 等檔案保留原始內容與副檔名，不經 Hexo renderer 轉換；建置後核對來源與下載檔案一致。
+
+文章中的檔案連結指向 `https://github.com/hmes98318/blog/blob/main/source/downloads/<abbrlink>/<path>`，由 `external_link.enable: true` 在新分頁開啟。教學下載指令使用 `https://raw.githubusercontent.com/hmes98318/blog/main/source/downloads/<abbrlink>/<path>` 取得原始內容；發布前須將檔案推送到 GitHub 的 `main` 分支。
+
 ## SEO 與文章維護
 
 文章 front matter 的 `title`、`description`、`keywords` 分別管理標題、可讀摘要與主題詞。標題清楚說明主題即可，不必列出所有工具或功能；開頭保留作者原有的問題、經過與語氣，避免每篇都加制式導讀。摘要用自然的句子說明內容，不寫成關鍵字清單。關鍵字依實際內容選擇，不加入文章未涵蓋的版本、測試結果或功能。`keywords` 用於結構化資料；[Google 不使用 meta keywords 作為排名訊號](https://developers.google.com/search/docs/crawling-indexing/special-tags#unsupported-tags-and-attributes)。
@@ -83,6 +87,7 @@ Gulp 與 ESLint 相關套件位於 `devDependencies`。`allowScripts` 記錄已�
 | `/posts/aba6d71/` | Nextcloud Preview Generator 安裝、背景排程與預覽清理 |
 | `/posts/99b26485/` | Nextcloud 大檔案上傳、分塊設定與 504 排查 |
 | `/posts/c25d04b3/` | Nextcloud 登入 IP 鎖定與內網排查 |
+| `/posts/f6a24d91/` | Nextcloud PHP-FPM、MariaDB、Redis 與磁碟效能排查及實測 |
 | `/posts/48d8abb/` | Proxmox VE LVM 磁碟重新命名 |
 | `/posts/c0ed975c/` | Proxmox VE IDE、SATA、VirtIO、SCSI 磁碟效能比較 |
 | `/posts/8d1a9329/` | Rocky Linux 9 更換 Mirror 與 DNF 快取 |

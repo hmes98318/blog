@@ -1,0 +1,88 @@
+name: nextcloud-perf
+
+services:
+  nextcloud:
+    image: ghcr.io/hmes98318/nextcloud-custom:32.0.15
+    pull_policy: never
+    restart: unless-stopped
+    cpus: 2
+    mem_limit: 2g
+    environment:
+      TZ: Asia/Taipei
+      NC_TEST_ADMIN_PASSWORD: ${NC_TEST_ADMIN_PASSWORD:?set admin password}
+      NC_TEST_DB_PASSWORD: ${MARIADB_PASSWORD:?set database password}
+      NC_TEST_REDIS_PASSWORD: ${REDIS_PASSWORD:?set Redis password}
+    ports:
+      - "127.0.0.1:18180:80"
+    volumes:
+      - config:/var/www/html/config
+      - data:/var/www/html/nextclouddata
+      - custom_apps:/var/www/html/custom_apps
+      - ./nginx/nextcloud.conf:/etc/nginx/conf.d/nextcloud.http.conf:ro
+      - ./nginx/nextcloud.inc:/etc/nginx/conf.d/nextcloud.inc:ro
+      - ./nginx/real-ip.conf:/etc/nginx/conf.d/real-ip.conf:ro
+      - ./php/zz-tuning.ini:/usr/local/etc/php/conf.d/zz-tuning.ini:ro
+      - ./php-fpm/nextcloud.conf:/usr/local/etc/php-fpm.d/nextcloud.conf:ro
+      - ./fail2ban/nextcloud.local:/etc/fail2ban/jail.d/nextcloud.local:ro
+      - ./diagnostics:/opt/diagnostics:ro
+      - ./results:/opt/results
+      - ./io-test:/mnt/host-io
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    cpus: 2
+    mem_limit: 1g
+    environment:
+      TZ: Asia/Taipei
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?set root password}
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?set database password}
+    command:
+      - --transaction-isolation=READ-COMMITTED
+      - --binlog-format=ROW
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=256M
+      - --slow-query-log=1
+      - --slow-query-log-file=/var/lib/mysql/slow.log
+      - --long-query-time=1
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8.0.3
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set Redis password}
+    command:
+      - redis-server
+      - --requirepass
+      - "${REDIS_PASSWORD}"
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - noeviction
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  config:
+  data:
+  custom_apps:
+  database:
